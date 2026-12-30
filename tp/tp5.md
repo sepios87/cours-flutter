@@ -5,6 +5,7 @@
 - Appliquer l'ensemble des notions vues dans les TPs précédents et plus encore
 - Faire des choix techniques et architecturaux
 - Travailler en équipe avec Git
+- Répondre à la demande d'un « client »
 - Produire une application fonctionnelle et/ou esthétique selon vos objectifs
 
 🕐 **Durée estimée : 4 heures et plus** (sur 2 séances minimum)
@@ -25,11 +26,11 @@
 Vous devez choisir **UNE** des trois orientations suivantes pour votre projet :
 
 ### 📊 Option 1 : Riche en fonctionnel
-**Focus : Aspect métier et technique fort (elle peut êre vraiment moche ca ne me dérange pas)**
+**Focus : Aspect métier et technique fort (elle peut être vraiment moche ca ne me dérange pas)**
 
 Votre application doit respecter **TOUTES** les contraintes suivantes :
 - ✅ Un aspect **métier fort** avec logique complexe (calculs, algorithmes, workflows)
-- ✅ Utilisation de **stockage persistant** (local avec SharedPreferences/Hive/SQLite ou Firebase/Supabase)
+- ✅ Utilisation de **stockage persistant** (local avec shared_preferences/hive_ce/SQLite ou Firebase/Supabase)
 - ✅ Intégration d'**au moins un package** de pub.dev (hors stockage) pertinent pour votre métier
 - ✅ Consommation d'**une API** (publique, créée par vous, ou utilisation de Firebase/Supabase)
 
@@ -162,8 +163,11 @@ Votre README doit contenir :
 - Respect des conventions Dart/Flutter
 - Pas de code mort ou commenté en masse
 
-## 5. **APK**
-- Un fichier APK déposé dans le repo Git pour pouvoir lancer et tester facilement l'application
+### 5. **APK**
+- Un fichier APK déposé dans le repo Git (ou, plus propre, dans une **Release GitHub**) pour pouvoir lancer et tester facilement l'application
+- Commande : `flutter build apk --release` (ajoute `--dart-define-from-file=env.json` si tu utilises une clé API)
+- ⚠️ Ajoute `<uses-permission android:name="android.permission.INTERNET" />` dans `android/app/src/main/AndroidManifest.xml` : sans cette ligne, l'app marche en debug mais **n'a pas internet dans l'APK**
+- Installe l'APK sur un vrai téléphone **avant** de rendre
 
 ### 6. **Revue de code entre membres du binôme**
 Les deux membres doivent se faire des **code reviews mutuelles** via GitHub :
@@ -190,19 +194,27 @@ Les deux membres doivent se faire des **code reviews mutuelles** via GitHub :
 - Modifications apportées suite aux reviews
 - Au moins **3 PR reviewées par membre** minimum
 
+### 7. **La demande d'un autre binôme**
+En séance 6, un autre binôme essaie votre application et vous demande **une fonctionnalité en plus**, comme le ferait un client. À vous de l'ajouter avant la séance 7.
+
+La demande doit être **petite** et **cohérente avec l'application** : une recherche dans une app de recettes, oui ; un chat, non. En cas de désaccord, l'enseignant tranche.
+
+Notez la demande dans votre README, et montrez la fonctionnalité pendant la démo.
+
 ---
 
 ## 🧮 Barème de notation (/20)
 
 | Critère | Détails | Points |
 |----------|----------|--------|
-| **Respect des contraintes** | Toutes les contraintes de l'orientation choisie sont respectées | 5 |
+| **Respect des contraintes** | Toutes les contraintes de l'orientation choisie sont respectées | 4 |
 | **Fonctionnalités** | L'application fonctionne sans crash, features complètes | 3 |
 | **Architecture et code** | Structure claire, code propre, bonnes pratiques | 2 |
 | **Design et UX** | Interface soignée, navigation fluide, cohérence visuelle | 2 |
 | **Travail d'équipe et revues** | Commits équilibrés, Pull Requests reviewées (min 3 par membre) | 3 |
+| **Demande d'un autre binôme** | Fonctionnalité ajoutée, qui marche et s'intègre bien à l'app | 2 |
 | **Documentation** | README complet, code commenté, instructions claires | 2 |
-| **Originalité et ambition** | Innovation, complexité du projet, features supplémentaires | 2 |
+| **Originalité et ambition** | Innovation, complexité du projet, features supplémentaires | 1 |
 | **Vidéo de démo** | Présentation claire, exhaustive et professionnelle | 1 |
 | **Total** |  | **/20** |
 
@@ -213,14 +225,11 @@ Les deux membres doivent se faire des **code reviews mutuelles** via GitHub :
 #### Bonus 1 : Tests unitaires et de widgets (+1 point)
 Tests unitaires et widgets significatifs (minimum 5 à 10 tests par catégorie) couvrant les fonctionnalités principales de l'application.
 
-##### Bonus 2 : Utiliser des règles de linter plus strictes (+1 point)
+#### Bonus 2 : Utiliser des règles de linter plus strictes (+1 point)
 - Aller sur la page [Very good analysis](https://pub.dev/packages/very_good_analysis) et l'installer sur le projet avec flutter pub add -d very_good_analysis
 - Aller dans analysis_options.yaml et coller ce rendu :
 ```
-include: package:very_good_analysis/analysis_options.10.0.0.yaml
-
-linter:
-  rules:
+include: package:very_good_analysis/analysis_options.yaml
 ```
 - Bon courage maintenant !
 
@@ -280,11 +289,12 @@ linter:
 **Vérification avant rendu** :
 - [ ] Le dépôt est accessible (public ou accès donné)
 - [ ] Le README est complet
-- [ ] L'application builde et run sans erreur
-- [ ] Au moins 2 Pull Requests reviewées par membre sont visibles
+- [ ] L'application builde et run sans erreur, y compris l'APK en release
+- [ ] Au moins 3 Pull Requests reviewées par membre sont visibles
+- [ ] La fonctionnalité demandée par l'autre binôme est ajoutée
 - [ ] Toutes les contraintes de l'orientation choisie sont respectées
 - [ ] La vidéo est accessible et complète
-- [ ] Pas de fichiers sensibles commitées (clés API, .env)
+- [ ] Pas de fichiers sensibles commités (clés API, `env.json`, `.env`)
 
 ---
 

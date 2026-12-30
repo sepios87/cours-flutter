@@ -6,7 +6,7 @@
 - Créer une interface de quiz à choix multiples  
 - Calculer et afficher un score final  
 
-🕐 **Durée estimée : 2 à 3 heures**
+🕐 **Durée estimée : 1 h 30**
 
 <img src="../img/tp2_1.png" width="300" alt="Quiz Flutter">
 
@@ -41,7 +41,7 @@ Au lieu de tout mettre dans un seul fichier, nous allons extraire certains élé
 
 Crée `lib/question_text.dart` pour l'affichage de la question :
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class QuestionText extends StatelessWidget {
   final String questionText;
@@ -66,7 +66,7 @@ class QuestionText extends StatelessWidget {
 Maintenant, nous assemblons le tout dans `lib/quiz_page.dart`.
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'question_text.dart';
 
@@ -180,7 +180,7 @@ class _QuizPageState extends State<QuizPage> {
 Enfin, n'oublie pas de mettre à jour ton `lib/main.dart` :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'quiz_page.dart';
 
 void main() => runApp(const MyApp());
@@ -192,7 +192,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'TP2 - Quiz Flutter',
-      theme: ThemeData(primarySwatch: Colors.deepPurple),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+      ),
       home: const QuizPage(),
     );
   }
@@ -295,9 +297,10 @@ Créer une **page “Meilleurs scores”** qui affiche les meilleurs résultats 
 
 ## 💡 Conseils
 - Commence simple, vérifie que la logique fonctionne avant d'ajouter du style.
-- Si ton quiz plante, affiche des `print()` pour suivre les valeurs.
+- Si ton quiz plante, affiche des `debugPrint()` pour suivre les valeurs.
 - Découpe ton code en widgets pour plus de clarté (`QuestionWidget`, `AnswerButton`, etc.).
 - Si tu veux aller plus loin : transforme le quiz en un mini-jeu à thèmes (culture, cinéma, dev...).
+- Envie que les questions s'écrivent toutes seules ? C'est le [TP2 bis](./tp2_bis.md).
 
 ### 📚 Aller plus loin : Quand dépasser `setState()` ?
 Dans ce TP, `setState()` est parfait pour gérer l'état local simple (score, question actuelle). Mais il montre ses limites quand :
@@ -305,7 +308,7 @@ Dans ce TP, `setState()` est parfait pour gérer l'état local simple (score, qu
 - Ton état devient complexe avec beaucoup de variables interdépendantes
 - Tu veux séparer la logique métier de l'interface
 
-Pour des applications plus grandes, explore des solutions de gestion d'état comme **Provider**, **Riverpod** ou **Bloc**. Mais pour ce TP, `setState()` reste le bon choix !
+Pour des applications plus grandes, regarde d'abord ce que Flutter fournit déjà (`ChangeNotifier` + `ListenableBuilder`), puis des packages comme **Riverpod**, **Bloc** ou **Provider**. Mais pour ce TP, `setState()` reste le bon choix !
 
 ---
 

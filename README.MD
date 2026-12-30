@@ -14,8 +14,10 @@ Retrouvez ci-dessous les liens directs vers les sujets de chaque TP :
 - [TP0 – Configuration de l'environnement et premiers pas](./tp/tp0.md)
 - [TP1 – Carte de profil interactive](./tp/tp1.md)
 - [TP2 – Quiz interactif avec score](./tp/tp2.md)
+- [TP2 bis – Un quiz écrit par une IA (Gemma), dans ton app](./tp/tp2_bis.md)
 - [TP3 – Liste de films avec favoris (JSON local)](./tp/tp3.md)
 - [TP4 – Liste de films avec API (Watchmode) et Dio](./tp/tp4.md)
+- [TP4 bis – Chasse aux bugs](./tp/tp4_bis.md)
 - [TP5 – Projet final en binôme](./tp/tp5.md)
 
 ---
@@ -46,7 +48,7 @@ Cette section liste les **compétences et notions Flutter** travaillées :
 Indique le **temps moyen** prévu pour réaliser le TP.
 Vous pouvez prendre plus ou moins de temps selon votre rythme (et le nombre de cafés consommés).
 
-Chaque TP devra être rendu au début du TP de la semaine suivante. ⏰ Oui, c'est une deadline, pas une suggestion optimiste.
+La date de rendu de chaque TP est indiquée dans le [planning](#-planning-des-séances). ⏰ Oui, c'est une deadline, pas une suggestion optimiste.
 
 ---
 
@@ -141,17 +143,21 @@ Chaque séance de TP suit le déroulé suivant :
 
 Le module est organisé en **7 séances d'environ 2h30 (soit 17h30)** :
 
-| Séance | Contenu | Description |
-|--------|---------|-------------|
-| **Séance 1** | Présentation + TP0 | Installation et configuration de l'environnement |
-| **Séance 2** | TP1 | Introduction aux concepts de base |
-| **Séance 3** | TP2 | Navigation et gestion d'état |
-| **Séance 4** | TP3 | Formulaires et stockage local |
-| **Séance 5** | TP4 | Consommation d'API et affichage de données |
-| **Séances 6** | TP5 - Développement projet | Travail sur le projet final en binôme |
-| **Séance 7** | TP5 - Finalisation + démo | Dernières touches et présentation des projets finaux |
+Les séances 1 à 5 sont consacrées aux TP, les séances 6 et 7 au projet final.
 
-> 💡 **Rappel** : Chaque TP doit être rendu au début du TP de la semaine suivante. Organisez-vous en conséquence !
+| Séance | En classe | À la maison | À rendre au début de la séance |
+|--------|-----------|-------------|--------------------------------|
+| **1** | Présentation, TP0, début du TP1 (étapes 1 et 2) | Finir l'installation si besoin | - |
+| **2** | TP1 (étapes 3 à 8), TP2 (étape 1) | TP2 (étapes 2 et 3) | TP0 |
+| **3** | Questions sur le TP2, TP3 (étapes 1 à 6) | Finir le TP2 et les étapes 1 à 6 du TP3 | TP1 |
+| **4** | Questions sur le TP3, TP4 (étapes 1 à 4) | TP3 (étape 7), TP4 (étape 7 : les tests) | TP2 |
+| **5** | TP4 (étapes 5 et 6), TP4 bis (étapes 1 à 3), choix des binômes et du sujet | Finir le TP4, TP4 bis (étapes 4 et 5) | TP3 |
+| **6** | TP5 : développement, chaque binôme demande une fonctionnalité à un autre | TP5, dont la fonctionnalité demandée | TP4 |
+| **7** | TP5 : finalisation et démos | - | TP4 bis, TP5 |
+
+Le **TP2 bis** (quiz écrit par Gemma) est **facultatif**, à faire à la maison après le TP2.
+
+> 💡 Les TP sont parfois à cheval sur deux séances : fiez-vous à la dernière colonne pour les rendus.
 
 ---
 
@@ -169,14 +175,14 @@ Le module est organisé en **7 séances d'environ 2h30 (soit 17h30)** :
 ## 🤖 Utilisation de l'IA
 
 ### ✅ Autorisé et encouragé :
-- **Copilot/autocomplete** : Pas de problème pour l'autocomplétion, mais lisez et comprenez ce qui est généré sur la ligne en question (ca fait quand mêmegagner un temps fou)
-- **Poser des questions** : ChatGPT, Claude, Codex, Mixtral, etc. pour comprendre des concepts ou débloquer des problèmes
+- **Copilot/autocomplete** : Pas de problème pour l'autocomplétion, mais lisez et comprenez ce qui est généré sur la ligne en question (ça fait quand même gagner un temps fou)
+- **Poser des questions** : ChatGPT, Claude, Codex, Gemini, etc. pour comprendre des concepts ou débloquer des problèmes
 - **Aide au debugging** : Demander de l'aide pour comprendre une erreur et ne pas rester bloqué
 - **Apprentissage** : Utiliser l'IA pour apprendre et comprendre de nouvelles notions
 
 ### ❌ Pas trop cool :
 - **Tout faire générer par l'IA** : Si vous copiez-collez du code sans le comprendre, ça se verra
-- **Code trop clean trop vite** : Un code parfait et volumineux produit en quelques heures est suspect (mais possible en soit)
+- **Code trop clean trop vite** : Un code parfait et volumineux produit en quelques heures est suspect (mais possible en soi)
 - **Ne pas comprendre son propre code** : Vous devez pouvoir expliquer chaque ligne de votre projet
 
 ### ⚠️ Attention si vous suivez l'option pas trop cool :
@@ -185,4 +191,4 @@ Le module est organisé en **7 séances d'environ 2h30 (soit 17h30)** :
 - Si vous ne savez pas expliquer votre code ou ne comprenez pas ce qu'il fait : ❌ **TP noté sur 15** car on ne peut pas te laisser tous les crédits sur un truc que tu ne comprends pas quand même !
 
 ### 💡 Conseil :
-Utilisez l'IA comme un **tuteur**, pas comme un **remplaçant**. L'objectif est d'apprendre, pas juste de produire du code. Si vous ne comprenez pas quelque chose que l'IA a généré, demandez-lui de vous l'expliquer avant de l'intégrer. En entreprise, vous pourrez utiliser l'IA pour générer des choses que vous pourrez ne pas comprendre si c'est necessaire (même si vous aurez du mal à le maintenir), mais ici l'objectif est d'apprendre à coder vous-même ;)
+Utilisez l'IA comme un **tuteur**, pas comme un **remplaçant**. L'objectif est d'apprendre, pas juste de produire du code. Si vous ne comprenez pas quelque chose que l'IA a généré, demandez-lui de vous l'expliquer avant de l'intégrer. En entreprise, vous pourrez utiliser l'IA pour générer des choses que vous pourrez ne pas comprendre si c'est nécessaire (même si vous aurez du mal à le maintenir), mais ici l'objectif est d'apprendre à coder vous-même ;)

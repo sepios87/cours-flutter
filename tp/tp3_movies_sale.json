@@ -1,0 +1,92 @@
+[
+  {
+    "title": "Inception",
+    "year": 2010,
+    "poster": "https://image.tmdb.org/t/p/w500/aej3LRUga5rhgkmRP6XMFw3ejbl.jpg",
+    "description": "Un voleur qui s'infiltre dans les rêves doit implanter une idée dans l'esprit d'un héritier."
+  },
+  {
+    "title": "  Interstellar ",
+    "year": "2014",
+    "poster": "https://image.tmdb.org/t/p/w500/1pnigkWWy8W032o9TKDneBa3eVK.jpg",
+    "description": "Des explorateurs traversent un trou de ver pour assurer la survie de l'humanité."
+  },
+  {
+    "title": "The Dark Knight",
+    "year": "2008-07-16",
+    "poster": "https://image.tmdb.org/t/p/w500/pyNXnq8QBWoK3b37RS6C3axwUOy.jpg",
+    "description": "Batman affronte le Joker, un criminel qui plonge Gotham dans le chaos."
+  },
+  {
+    "title": "inception",
+    "year": "2010",
+    "poster": null,
+    "description": ""
+  },
+  {
+    "title": "Matrix",
+    "year": 1999.0,
+    "poster": "http://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+    "description": "Un hacker découvre que le monde dans lequel il vit est une simulation."
+  },
+  {
+    "title": "",
+    "year": 2005,
+    "poster": "https://image.tmdb.org/t/p/w500/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg",
+    "description": "Un film sans titre."
+  },
+  {
+    "name": "Parasite",
+    "year": 2019,
+    "poster": "https://image.tmdb.org/t/p/w500/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg",
+    "description": "Une famille pauvre s'introduit petit à petit dans la vie d'une famille riche."
+  },
+  null,
+  {
+    "title": "Le Fabuleux Destin d'Amélie Poulain",
+    "year": "N/A",
+    "poster": "https://image.tmdb.org/t/p/w500/nSxDa3M9aMvGVLoItzWTepQ5h5d.jpg",
+    "description": "Une jeune serveuse de Montmartre décide de changer la vie des gens autour d'elle."
+  },
+  {
+    "title": "Dune",
+    "year": 2021,
+    "poster": "https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg",
+    "description": "Paul Atréides part sur Arrakis, la seule planète où l'on trouve l'Épice."
+  },
+  {
+    "title": "Dune",
+    "year": 1984,
+    "poster": null,
+    "description": null
+  },
+  {
+    "title": "Gladiator",
+    "year": 20000,
+    "poster": "https://image.tmdb.org/t/p/w500/ty8TGRuvJLPUmAR1H1nRIsgwvim.jpg",
+    "description": "Un général romain trahi devient gladiateur pour se venger."
+  },
+  "TODO : ajouter d'autres films",
+  {
+    "title": "Intouchables",
+    "year": 2011,
+    "poster": "https://image.tmdb.org/t/p/w500/323BP0itpxTsO0skTwdnVmf7YC9.jpg",
+    "description": "<p>L'amitié improbable entre <b>Philippe</b> &amp; Driss, son auxiliaire de vie.</p>"
+  },
+  {
+    "title": "DUNE ",
+    "year": "2021",
+    "poster": "https://image.tmdb.org/t/p/w500/d5NXSklXo0qyIYkgV94XAgMIckC.jpg",
+    "description": "Paul Atréides part sur Arrakis."
+  },
+  {
+    "title": null,
+    "year": 2003,
+    "poster": "",
+    "description": "Encore un film sans titre."
+  },
+  {
+    "title": "Forrest Gump",
+    "year": 1994
+  }
+]

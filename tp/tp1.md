@@ -7,7 +7,7 @@
 - Gérer les interactions (ouvrir un lien, partager une info)
 - Créer des widgets personnalisés réutilisables
 
-🕐 **Durée estimée : 2 à 3 heures**
+🕐 **Durée estimée : 1 h 30 à 2 heures**
 
 <img src="../img/tp1.png" width="300" alt="Exemple final">
 
@@ -86,7 +86,7 @@ Si tu préfères créer ton propre design, tu peux t'inspirer d'un design mobile
 Ouvre `lib/main.dart` et reprend cet exemple :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -235,6 +235,12 @@ class ProfileHeader extends StatelessWidget {
 > - **Transform.translate** : Déplace le widget (ici la photo déborde vers le bas avec `Offset(0, 80)`)
 > - **LinearGradient** : Crée un dégradé pour assombrir légèrement l'image de fond
 > - **BoxShadow** : Ajoute une ombre portée pour donner du relief
+
+> **👉 À toi : le bouton partager.** Son `onPressed` est vide. Ajoute l'import `package:share_plus/share_plus.dart`, puis partage un vrai texte (ton nom, ton LinkedIn...) :
+> ```text
+> SharePlus.instance.share(ShareParams(text: 'Mon profil : https://...'));
+> ```
+> (L'ancienne écriture `Share.share(...)`, encore très présente dans les tutos, est dépréciée.)
 
 **Maintenant utilise ce widget dans `PortfolioPage`**, remplace le contenu de `children:` par :
 
@@ -473,7 +479,7 @@ class TechIconsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Padding(
-      padding: EdgeInsets.symmetric(horizontal: 32),
+      padding: EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -509,7 +515,7 @@ class TechIconsRow extends StatelessWidget {
 }
 
 class TechIcon extends StatelessWidget {
-  final IconData icon;
+  final FaIconData icon;
   final List<Color> gradientColors;
   final String url;
 
@@ -524,9 +530,14 @@ class TechIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () async {
-        final uri = Uri.parse(url);
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        final opened = await launchUrl(
+          Uri.parse(url),
+          mode: LaunchMode.externalApplication,
+        );
+        if (!opened && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text("Impossible d'ouvrir $url")),
+          );
         }
       },
       child: Container(
@@ -559,11 +570,11 @@ class TechIcon extends StatelessWidget {
 > **💡 Nouveaux concepts importants :**
 > - **GestureDetector** : Détecte les gestes (ici, le tap/clic)
 > - **url_launcher** :
->   - `canLaunchUrl()` : Vérifie si l'URL peut être ouverte
->   - `launchUrl()` : Ouvre l'URL dans le navigateur
+>   - `launchUrl()` : Ouvre l'URL et renvoie `true` si ça a marché, `false` sinon
 >   - `LaunchMode.externalApplication` : Force l'ouverture dans le navigateur externe
 > - **async/await** : Permet d'attendre que l'opération se termine avant de continuer
-> - **FaIcon** : Icône de Font Awesome (plus d'options que les icônes Material)
+> - **context.mounted** : Après un `await`, l'écran a pu être fermé. On vérifie qu'il existe toujours avant d'utiliser `context`
+> - **FaIcon** : Icône de Font Awesome (plus d'options que les icônes Material). Ces icônes sont de type `FaIconData`, pas `IconData` : elles s'affichent avec `FaIcon(...)`, jamais avec `Icon(...)`
 
 **Ajoute ce widget dans `PortfolioPage` après le `SizedBox(height: 20)` :**
 
@@ -672,6 +683,16 @@ Modifier le bouton de partage pour partager une image depuis les assets (une cap
 - Vérifie que les fichiers sont dans `assets/images/`
 - Vérifie la déclaration dans `pubspec.yaml`
 - Relance `flutter pub get`
+
+**Des bandes jaunes et noires « BOTTOM OVERFLOWED » ?**
+- Le contenu est plus grand que l'écran. Entoure la `Column` d'un `SingleChildScrollView`
+- Attention : `Spacer` ne fonctionne pas dans une vue qui défile (hauteur infinie). Remplace-le par un `SizedBox(height: 24)`
+
+**`The argument type 'IconData' can't be assigned to 'FaIconData'` ?**
+- Tu utilises un ancien exemple de code. Depuis `font_awesome_flutter` 11, le type est `FaIconData`
+
+**`The argument type 'TextTheme' can't be assigned to 'TextTheme?'` ?**
+- Un de tes fichiers importe encore `package:flutter/material.dart`. Remplace par `package:material_ui/material_ui.dart` (voir TP0)
 
 ---
 

@@ -22,6 +22,8 @@ Ce document recense tous les widgets, concepts, objets et notions utilisés dans
 14. [Parsing et sérialisation](#parsing-et-sérialisation)
 15. [Réseau et API](#réseau-et-api)
 16. [Bonnes pratiques](#bonnes-pratiques)
+17. [Dart moderne](#dart-moderne)
+18. [Voir ses widgets sans lancer l'app](#voir-ses-widgets-sans-lancer-lapp)
 
 ---
 
@@ -380,7 +382,14 @@ Scaffold(
     child: Icon(Icons.add),
   ),
   drawer: Drawer(),  // Menu latéral
-  bottomNavigationBar: BottomNavigationBar(),
+  bottomNavigationBar: NavigationBar(
+    selectedIndex: 0,
+    onDestinationSelected: (index) {},
+    destinations: const [  // Au moins 2 destinations
+      NavigationDestination(icon: Icon(Icons.home), label: 'Accueil'),
+      NavigationDestination(icon: Icon(Icons.favorite), label: 'Favoris'),
+    ],
+  ),
 )
 ```
 
@@ -390,7 +399,7 @@ Scaffold(
 - `floatingActionButton` : Bouton flottant (FAB)
 - `drawer` : Menu coulissant depuis la gauche
 - `endDrawer` : Menu coulissant depuis la droite
-- `bottomNavigationBar` : Barre de navigation en bas
+- `bottomNavigationBar` : Barre de navigation en bas (`NavigationBar` en Material 3, `BottomNavigationBar` est l'ancienne version)
 
 ---
 
@@ -423,7 +432,7 @@ Bouton Material Design avec élévation (ombre).
 ```dart
 ElevatedButton(
   onPressed: () {
-    print('Bouton cliqué');
+    debugPrint('Bouton cliqué');
   },
   child: Text('Cliquer'),
 )
@@ -441,6 +450,7 @@ ElevatedButton.icon(
 ```
 
 **Autres types de boutons** :
+- `FilledButton` : Bouton plein, pour l'action principale de l'écran
 - `TextButton` : Bouton plat sans élévation
 - `OutlinedButton` : Bouton avec bordure
 - `IconButton` : Bouton icône seule
@@ -655,12 +665,18 @@ Point d'entrée de l'application. Configure le thème, les routes, etc.
 MaterialApp(
   title: 'Mon App',
   theme: ThemeData(
-    primarySwatch: Colors.blue,
-    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
   ),
   home: HomePage(),
   debugShowCheckedModeBanner: false,  // Cache le bandeau DEBUG
 )
+```
+
+**⚠️ Vu dans de vieux tutos** : `primarySwatch` n'a plus d'effet sur la couleur des widgets Material 3, et `useMaterial3: true` est inutile (c'est la valeur par défaut).
+
+**Utiliser les couleurs du thème** (s'adapte tout seul au mode sombre) :
+```dart
+color: Theme.of(context).colorScheme.primary
 ```
 
 ---
@@ -1003,11 +1019,6 @@ if (name != null) {
 Permet d'appeler plusieurs méthodes sur le même objet.
 
 ```dart
-// Sans cascade
-var button = ElevatedButton(onPressed: () {});
-button.style;
-button.onPressed;
-
 // Avec cascade
 var paint = Paint()
   ..color = Colors.red
@@ -1248,16 +1259,16 @@ bool isEmpty = numbers.isEmpty;
 bool isNotEmpty = numbers.isNotEmpty;
 
 // Méthodes utiles
-numbers.clear();             // Vide la liste
 bool contains = numbers.contains(2);
 int index = numbers.indexOf(4);
-List<int> sublist = numbers.sublist(1, 3);  // [2, 3]
+List<int> sublist = numbers.sublist(1, 3);  // [2, 4]
+numbers.clear();             // Vide la liste
 ```
 
 ---
 
 ### Set
-Collection **sans doublons** et **non ordonnée**.
+Collection **sans doublons**, sans accès par index. (Le Set par défaut de Dart garde l'ordre d'ajout.)
 
 ```dart
 // Création
@@ -1431,7 +1442,7 @@ try {
   final result = await fetchData();
 } on FormatException catch (e) {
   print('Erreur de format : $e');
-} on NetworkException catch (e) {
+} on DioException catch (e) {
   print('Erreur réseau : $e');
 } catch (e) {
   print('Autre erreur : $e');
@@ -1472,6 +1483,18 @@ FutureBuilder<List<Movie>>(
 )
 ```
 
+**⚠️ Piège classique** : ne crée pas le Future directement dans `build()` comme ci-dessus dans une vraie app, sinon l'appel est relancé à chaque reconstruction. Crée-le une fois dans `initState()` :
+```dart
+late final Future<List<Movie>> _movies;
+
+@override
+void initState() {
+  super.initState();
+  _movies = movieService.loadMovies();
+}
+// puis : FutureBuilder(future: _movies, ...)
+```
+
 **ConnectionState** :
 - `none` : Pas encore démarré
 - `waiting` : En cours
@@ -1487,8 +1510,10 @@ Met à jour l'état d'un StatefulWidget et redessine l'UI.
 
 ```dart
 class Counter extends StatefulWidget {
+  const Counter({super.key});
+
   @override
-  _CounterState createState() => _CounterState();
+  State<Counter> createState() => _CounterState();
 }
 
 class _CounterState extends State<Counter> {
@@ -1520,6 +1545,7 @@ class _CounterState extends State<Counter> {
 - Ne jamais modifier l'état sans `setState()`
 - Tout le code qui modifie l'état doit être dans `setState(() { ... })`
 - Ne pas appeler `setState()` pendant `build()`
+- Après un `await`, vérifier `if (!mounted) return;` avant `setState()`
 
 **Sans setState** :
 ```dart
@@ -1530,13 +1556,39 @@ void increment() {
 
 ---
 
+### ChangeNotifier + ListenableBuilder
+L'étape après `setState()`, sans aucun package : l'état vit dans une classe à part, plusieurs pages peuvent l'écouter.
+
+```dart
+class CounterModel extends ChangeNotifier {
+  int count = 0;
+
+  void increment() {
+    count++;
+    notifyListeners();  // Prévient tous ceux qui écoutent
+  }
+}
+
+// Dans un widget : seul ce qui est dans le builder se redessine
+ListenableBuilder(
+  listenable: model,
+  builder: (context, _) => Text('${model.count}'),
+)
+```
+
+**Pourquoi** : la logique se teste sans interface, et un favori ajouté sur une page est à jour partout.
+
+---
+
 ### initState()
 Appelé UNE SEULE FOIS quand le widget est créé.
 
 ```dart
 class MyWidget extends StatefulWidget {
+  const MyWidget({super.key});
+
   @override
-  _MyWidgetState createState() => _MyWidgetState();
+  State<MyWidget> createState() => _MyWidgetState();
 }
 
 class _MyWidgetState extends State<MyWidget> {
@@ -1553,6 +1605,7 @@ class _MyWidgetState extends State<MyWidget> {
 
   Future<void> loadMovies() async {
     final loadedMovies = await movieService.getMovies();
+    if (!mounted) return;  // La page a pu être fermée pendant l'attente
     setState(() {
       movies = loadedMovies;
     });
@@ -1581,8 +1634,10 @@ Appelé quand le widget est détruit. Utilisé pour nettoyer les ressources.
 
 ```dart
 class MyWidget extends StatefulWidget {
+  const MyWidget({super.key});
+
   @override
-  _MyWidgetState createState() => _MyWidgetState();
+  State<MyWidget> createState() => _MyWidgetState();
 }
 
 class _MyWidgetState extends State<MyWidget> {
@@ -1679,7 +1734,7 @@ MaterialPageRoute(
 ---
 
 ### Routes nommées
-Alternative à MaterialPageRoute pour gérer les routes centralement.
+Alternative à MaterialPageRoute pour gérer les routes centralement. La doc Flutter ne les recommande plus pour la plupart des apps : au-delà de `Navigator.push`, regarde plutôt le package [go_router](https://pub.dev/packages/go_router).
 
 ```dart
 // Dans MaterialApp
@@ -1795,15 +1850,11 @@ final dio = Dio();
 Future<List<Movie>> getMovies() async {
   try {
     final response = await dio.get('https://api.example.com/movies');
-
-    if (response.statusCode == 200) {
-      final List<dynamic> data = response.data['results'];
-      return data.map((json) => Movie.fromJson(json)).toList();
-    } else {
-      throw Exception('Erreur ${response.statusCode}');
-    }
-  } catch (e) {
-    throw Exception('Erreur réseau : $e');
+    final List<dynamic> data = response.data['results'];
+    return data.map((json) => Movie.fromJson(json)).toList();
+  } on DioException catch (e) {
+    // Dio lève une exception pour toute réponse d'erreur (401, 404, 500...)
+    throw Exception('Erreur réseau : ${e.response?.statusCode ?? e.type}');
   }
 }
 
@@ -1867,9 +1918,8 @@ import 'package:url_launcher/url_launcher.dart';
 // Ouvrir un site web
 Future<void> openWebsite() async {
   final url = Uri.parse('https://flutter.dev');
-  if (await canLaunchUrl(url)) {
-    await launchUrl(url);
-  }
+  final opened = await launchUrl(url);  // false si l'ouverture échoue
+  if (!opened) debugPrint("Impossible d'ouvrir $url");
 }
 
 // Ouvrir un email
@@ -1888,16 +1938,15 @@ Partager du contenu.
 import 'package:share_plus/share_plus.dart';
 
 // Partager du texte
-Share.share('Découvrez mon app Flutter !');
+SharePlus.instance.share(ShareParams(text: 'Découvrez mon app Flutter !'));
 
 // Partager avec subject (pour email)
-Share.share(
-  'Contenu à partager',
-  subject: 'Sujet du partage',
+SharePlus.instance.share(
+  ShareParams(text: 'Contenu à partager', subject: 'Sujet du partage'),
 );
 
 // Partager un fichier
-Share.shareXFiles([XFile('/path/to/image.jpg')]);
+SharePlus.instance.share(ShareParams(files: [XFile('/path/to/image.jpg')]));
 ```
 
 ---
@@ -1950,12 +1999,10 @@ lib/
 ### Imports
 
 ```dart
-// Packages Flutter en premier
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
-// Packages tiers ensuite
+// Packages d'abord, par ordre alphabétique
 import 'package:dio/dio.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 // Imports relatifs en dernier
@@ -2020,7 +2067,7 @@ Widget build(BuildContext context) {
   );
 }
 
-// ✅ Bon : widgets séparés
+// 😐 Mieux : méthodes séparées (mais tout se redessine quand même ensemble)
 @override
 Widget build(BuildContext context) {
   return Scaffold(
@@ -2045,8 +2092,10 @@ Widget _buildContent() {
   );
 }
 
-// ✅ Encore mieux : widget réutilisable
+// ✅ Bon : un vrai widget, réutilisable et compatible avec const
 class HeaderWidget extends StatelessWidget {
+  const HeaderWidget({super.key});
+
   @override
   Widget build(BuildContext context) {
     return Container(/* ... */);
@@ -2056,11 +2105,103 @@ class HeaderWidget extends StatelessWidget {
 
 ---
 
+## 🚀 Dart moderne
+
+Tu croiseras ces écritures dans le code généré par `flutter create` ou par une IA. Tu n'es pas obligé de les utiliser, mais tu dois savoir les lire.
+
+### Dot shorthands (`.center`)
+Quand Dart connaît déjà le type attendu, on peut ne pas le répéter.
+
+```dart
+// Classique
+Column(mainAxisAlignment: MainAxisAlignment.center)
+// Raccourci
+Column(mainAxisAlignment: .center)
+```
+
+---
+
+### Constructeur primaire
+Déclare les propriétés et le constructeur en une seule ligne.
+
+```dart
+// Classique
+class Movie {
+  final String title;
+  final int year;
+
+  Movie({required this.title, this.year = 0});
+}
+
+// Raccourci : strictement équivalent
+class Movie({required final String title, final int year = 0});
+```
+
+---
+
+### Records
+Renvoyer plusieurs valeurs sans créer de classe.
+
+```dart
+(int, int) minMax(List<int> values) {
+  final sorted = [...values]..sort();
+  return (sorted.first, sorted.last);
+}
+
+final (min, max) = minMax([3, 1, 2]);  // min = 1, max = 3
+```
+
+---
+
+### Sealed class + switch
+Décrit un état qui ne peut prendre que certaines formes. Idéal pour chargement / succès / erreur.
+
+```dart
+sealed class MoviesState {}
+class Loading extends MoviesState {}
+class Loaded extends MoviesState {
+  final List<Movie> movies;
+  Loaded(this.movies);
+}
+class Failed extends MoviesState {
+  final String message;
+  Failed(this.message);
+}
+
+Widget buildBody(MoviesState state) => switch (state) {
+  Loading() => const CircularProgressIndicator(),
+  Loaded(:final movies) => Text('${movies.length} films'),
+  Failed(:final message) => Text(message),
+};
+```
+
+**Pourquoi** : avec `isLoading` + `errorMessage` + `movies`, rien n'empêche d'être « en chargement » **et** « en erreur ». Ici c'est impossible, et si tu oublies un cas dans le `switch`, le code ne compile pas.
+
+---
+
+## 👀 Voir ses widgets sans lancer l'app
+
+Le **Widget Previewer** affiche un widget seul, en direct, dans ton IDE (onglet « Flutter Widget Preview ») ou dans le navigateur.
+
+```dart
+import 'package:flutter/widget_previews.dart';
+import 'package:material_ui/material_ui.dart';
+
+@Preview(name: 'Carte', group: 'Profil')
+Widget cardPreview() => const Card(child: Text('Hello'));
+```
+
+```bash
+flutter widget-preview start
+```
+
+---
+
 ## 🎓 Ressources utiles
 
 ### Documentation officielle
 - **Flutter** : https://docs.flutter.dev/
-- **Dart** : https://dart.dev/guides
+- **Dart** : https://dart.dev/language
 - **Widget Catalog** : https://docs.flutter.dev/ui/widgets
 - **Cookbook** : https://docs.flutter.dev/cookbook
 

@@ -7,7 +7,7 @@
 - Structurer son code en plusieurs fichiers
 - Découvrir les tests unitaires en Flutter  
 
-🕐 **Durée estimée : 2 à 3 heures**
+🕐 **Durée estimée : 2 h à 2 h 30**
 
 <img src="../img/tp3_1.png" width="300" alt="Exemple final">
 
@@ -15,7 +15,7 @@
 
 ## 🪜 Étape 1 — Préparer les données
 
-Crée un dossier `assets/data/` et ajoute un fichier `movies.json` :
+Crée le projet (`flutter create tp3_nom_prenom`), puis un dossier `assets/data/` avec un fichier `movies.json` :
 ```json
 [
   {
@@ -37,6 +37,14 @@ Crée un dossier `assets/data/` et ajoute un fichier `movies.json` :
     "description": "Batman affronte le Joker, un criminel chaotique qui plonge Gotham dans l'anarchie et force le chevalier noir à affronter ses propres limites morales."
   }
 ]
+```
+
+Déclare ensuite le fichier dans `pubspec.yaml`, sinon Flutter ne le trouvera pas :
+```yaml
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/data/movies.json
 ```
 
 ---
@@ -96,7 +104,7 @@ Commençons par créer une liste simple sans favoris pour bien comprendre les ba
 Crée un fichier `lib/movie_list_page.dart` :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'service/movie_service.dart';
 
 class MovieListPage extends StatefulWidget {
@@ -119,6 +127,7 @@ class _MovieListPageState extends State<MovieListPage> {
 
   Future<void> _loadMovies() async {
     final loadedMovies = await widget.movieService.loadLocalMovies();
+    if (!mounted) return;
     setState(() => movies = loadedMovies);
   }
 
@@ -144,7 +153,7 @@ class _MovieListPageState extends State<MovieListPage> {
                         width: 50,
                         height: 75,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                           width: 50,
                           height: 75,
                           color: Colors.grey[300],
@@ -168,7 +177,8 @@ class _MovieListPageState extends State<MovieListPage> {
 > - **initState()** : Appelé UNE SEULE FOIS quand le widget est créé. Parfait pour charger des données initiales.
 > - **ListView.builder()** : Crée une liste optimisée qui ne construit que les éléments visibles à l'écran (performant pour de longues listes).
 > - **ClipRRect** : Découpe un widget avec des coins arrondis. Ici, on arrondit les angles des images de films.
-> - **errorBuilder** : Fonction appelée quand une image ne charge pas. Permet d'afficher un widget de remplacement (icône, placeholder, etc.).
+> - **if (!mounted) return** : Après un `await`, l'utilisateur a pu quitter la page. Appeler `setState()` sur une page détruite provoque une erreur : on vérifie donc avant.
+> - **errorBuilder** : Fonction appelée quand une image ne charge pas. Permet d'afficher un widget de remplacement (icône, placeholder, etc.). Le `_` veut dire « je reçois ce paramètre mais je ne m'en sers pas ».
 
 ✅ Lance ton app avec `flutter run` : tu devrais voir une liste de films !
 
@@ -251,6 +261,7 @@ class _MovieListPageState extends State<MovieListPage> {
 
   Future<void> _loadMovies() async {
     final loadedMovies = await widget.movieService.loadLocalMovies();
+    if (!mounted) return;
     setState(() => movies = loadedMovies);
   }
 
@@ -319,6 +330,36 @@ Dans le `build()`, filtre la liste des films pour ne garder que ceux qui sont da
 > - **Réutilisation de widget** : Le même `MovieCard` peut être utilisé dans plusieurs contextes différents
 
 ✅ Teste ton app : tu devrais pouvoir ajouter des favoris et voir la page dédiée !
+
+### 4.4 — Pouvoir annuler une suppression
+
+Un appui trop rapide sur 🗑️ et le favori est perdu. Dans la page des favoris, supprimer un film doit afficher un message « *Inception* retiré des favoris » avec un bouton **Annuler**, pendant **4 secondes**.
+
+```dart
+ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar() // remplace le message précédent au lieu de le mettre en file d'attente
+  ..showSnackBar(
+    SnackBar(
+      content: Text('${movie.title} retiré des favoris'),
+      duration: const Duration(seconds: 4),
+      persist: false,
+      action: SnackBarAction(
+        label: 'Annuler',
+        onPressed: () {
+          // TODO: Remets le film dans les favoris
+        },
+      ),
+    ),
+  );
+```
+
+✅ Vérifie ces 4 cas :
+1. Je supprime et j'attends : le message part au bout de 4 secondes et le film reste supprimé.
+2. Je supprime et j'appuie sur **Annuler** : le film revient dans la liste.
+3. Je supprime deux films à la suite : seul le message du deuxième est affiché.
+4. Je supprime, je reviens **tout de suite** à la liste principale, puis j'appuie sur **Annuler** : pas d'erreur dans la console, et le film est de nouveau en favori.
+
+> **💡 Indice pour le cas 4** : le message survit au changement de page, mais ta `FavoritesPage` n'existe plus. Relis l'explication de `mounted` à l'étape 3.
 
 ---
 
@@ -449,6 +490,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
               width: double.infinity,
               height: 400,
               fit: BoxFit.cover,
+              // TODO: Ajoute errorBuilder ici aussi (hauteur 400, grande icône)
             ),
             Padding(
               padding: const EdgeInsets.all(16),
@@ -497,7 +539,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 Crée ou modifie le fichier `lib/main.dart` :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'movie_list_page.dart';
 import 'service/movie_service.dart';
 
@@ -514,7 +556,6 @@ class MyApp extends StatelessWidget {
       title: 'TP3 - Liste de films',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
       ),
       home: MovieListPage(movieService: movieService),
     );
@@ -542,7 +583,7 @@ class MyApp extends StatelessWidget {
 À la fin du TP, ton application doit :
 - Charger des films depuis un **JSON local**
 - Les afficher dans une **liste claire et responsive**
-- Permettre de **mettre ou retirer des favoris**
+- Permettre de **mettre ou retirer des favoris**, et d'**annuler** une suppression
 - Afficher une **page séparée** listant uniquement les favoris
 - Afficher une **page de détails** pour chaque film avec son synopsis
 - Gérer les **erreurs de chargement d'images** avec un placeholder  
@@ -569,15 +610,15 @@ class MyApp extends StatelessWidget {
 | **Affichage de la liste** | Liste lisible et responsive avec `MovieCard` | 2 |
 | **Gestion des favoris** | Ajout/suppression fonctionnels sur liste et détails | 3 |
 | **Page de détails** | Page complète avec poster, synopsis, année | 3 |
-| **Navigation** | Transitions fluides entre les 3 pages | 2 |
-| **Page des favoris** | Création autonome et fonctionnelle de la FavoritesPage | 2 |
+| **Navigation** | Transitions fluides entre les 3 pages | 1 |
+| **Page des favoris** | FavoritesPage fonctionnelle, bouton « Annuler » pendant 4 s | 3 |
 | **Design et ergonomie** | Couleurs, marges, icônes, lisibilité | 2 |
 | **Code et bonnes pratiques** | Extraction de widgets, style Flutter/Dart propre | 2 |
 | **Total** |  | **/20** |
 
 ---
 
-### 🎁 Bonus (+2 points possibles)
+### 🎁 Bonus (+3 points possibles)
 
 #### Bonus 1 : Tests unitaires pour MovieService (+1 point) - [Documentation tests unitaires](https://docs.flutter.dev/cookbook/testing/unit/introduction)
 Créer un fichier `test/movie_service_test.dart` et écrire au moins 3 tests unitaires qui vérifient :
@@ -595,6 +636,22 @@ Ajouter un bouton dans l'AppBar pour basculer entre deux modes d'affichage :
 Améliorer l'expérience utilisateur avec des fonctionnalités de filtrage :
 - Ajouter un menu déroulant pour trier les films
 - Ajouter une barre de recherche pour filtrer par titre
+
+#### Bonus 4 : Nettoyer un JSON sale (+1 point)
+Dans la vraie vie, les données sont rarement propres. Charge [`tp3_movies_sale.json`](./tp3_movies_sale.json) à la place de `movies.json` : un seul film mal rempli suffit à faire disparaître tous les autres.
+
+Nettoie les données dans un fichier `lib/service/movie_cleaner.dart`, avec ces règles :
+
+| Donnée | Règle |
+|---|---|
+| Élément qui n'est pas un film (`null`, texte) | Ignoré |
+| Titre | Espaces autour retirés. Parfois rangé dans `name` au lieu de `title`. Vide ou absent : film **ignoré** |
+| Année | `2014`, `"2014"`, `1999.0` et `"2008-07-16"` sont acceptés. Illisible, ou hors de 1888-2100 : `null` |
+| Affiche | `http://` devient `https://`. Absente : texte vide, l'`errorBuilder` prend le relais |
+| Synopsis | Balises HTML retirées, `&amp;` devient `&`. Absent : « Aucun synopsis » |
+| Doublon | Même titre (sans tenir compte des majuscules) **et** même année : on garde le premier |
+
+✅ Tu dois garder **11 films sur 17**, et chacun des deux *Dune* (1984 et 2021) doit avoir son propre cœur de favori.
 
 ---
 
@@ -616,7 +673,7 @@ Si les images ne s'affichent pas correctement (notamment après un changement de
 Cela peut résoudre les problèmes de cache réseau et d'affichage des images.
 
 ### ⚠️ Limitations actuelles
-- **Favoris non persistants** : Les favoris sont stockés en mémoire (`Set<String>`) et sont perdus à chaque redémarrage de l'application. Pour les conserver, il faudrait utiliser un système de stockage local comme `shared_preferences` ou `hive` !
+- **Favoris non persistants** : Les favoris sont stockés en mémoire (`Set<String>`) et sont perdus à chaque redémarrage de l'application. Pour les conserver, il faudrait utiliser un système de stockage local comme `shared_preferences` ou `hive_ce` !
 
 ---
 

@@ -8,7 +8,7 @@
 - Afficher des données dynamiques provenant d'une source externe
 - Combiner plusieurs appels API (liste + détails)
 
-🕐 **Durée estimée : 2 à 3 heures**
+🕐 **Durée estimée : 2 h 30**
 
 <p align="center">
   <img src="../img/tp4_1.png" width="300" alt="Exemple final">
@@ -33,41 +33,26 @@ Si tu as déjà fait le TP3, tu vas migrer ton projet vers une API réelle.
    mkdir -p lib/models lib/services lib/pages
    ```
 
-3. **Migration des fichiers** :
+3. **Renomme le package** : dans `pubspec.yaml`, remplace `name: tp3_nom_prenom` par `name: tp4_nom_prenom`. Sans ça, les imports `package:tp4_nom_prenom/...` des tests (étape 7) ne marcheront pas.
+
+4. **Migration des fichiers** :
    - **Supprime** `lib/service/movie_service.dart` (on va le réécrire pour l'API)
    - **Supprime** `assets/data/movies.json` (on n'utilise plus le JSON local)
    - **Déplace** `lib/movie_list_page.dart` vers `lib/pages/movie_list_page.dart`
    - **Supprime** les références à `assets/data/movies.json` dans `pubspec.yaml`
 
-4. **Ajoute les dépendances Dio et url_launcher** dans `pubspec.yaml` ou fait les commandes d'installation :
-   ```yaml
-   dependencies:
-     flutter:
-       sdk: flutter
-     dio: ^5.9.0
-     url_launcher: ^6.3.2
-   ```
-
-5. **Mets à jour les packages** :
+5. **Ajoute Dio et url_launcher** (la commande choisit la dernière version compatible et met à jour `pubspec.yaml`) :
    ```bash
-   flutter pub get
+   flutter pub add dio url_launcher
    ```
 
 ### Option B : Créer un nouveau projet
 
-1. Ajoute les dépendances **Dio** et **url_launcher** dans `pubspec.yaml` :
-   ```yaml
-   dependencies:
-     flutter:
-       sdk: flutter
-     dio: ^5.9.0
-     url_launcher: ^6.2.0
-   ```
-
-2. Mets à jour les packages :
-   ```bash
-   flutter pub get
-   ```
+```bash
+flutter create tp4_nom_prenom
+cd tp4_nom_prenom
+flutter pub add dio url_launcher
+```
 
 ### Obtenir la clé API Watchmode (ou regarde d'autres services si tu préfères)
 
@@ -158,10 +143,10 @@ class Movie {
   }
 
   String get posterUrl =>
-      poster ?? 'https://placehold.co/600x400';
+      poster ?? 'https://placehold.co/600x400/png';
 
   String get backdropUrl =>
-      backdrop ?? 'https://placehold.co/600x400';
+      backdrop ?? 'https://placehold.co/600x400/png';
 }
 ```
 
@@ -171,6 +156,7 @@ class Movie {
 > - **`as List<dynamic>?`** : Cast (conversion de type) avec possibilité de null. On dit "traite ça comme une liste, ou null si c'est pas une liste".
 > - **`?.map()`** : L'opérateur `?.` (null-aware) exécute `map()` uniquement si la liste n'est pas null. Sinon il retourne null.
 > - **`?? []`** : L'opérateur `??` (null-coalescing) retourne la valeur de gauche si elle n'est pas null, sinon la valeur de droite (ici une liste vide).
+> - **`/png` dans l'URL placehold.co** : sans lui, le site renvoie un SVG, un format que `Image.network` ne sait pas afficher.
 > - **getter** : `get posterUrl` est une propriété calculée. Elle se comporte comme une variable mais calcule une valeur à chaque accès.
 
 ---
@@ -184,67 +170,66 @@ import 'package:dio/dio.dart';
 import '../models/movie.dart';
 
 class MovieService {
-  final Dio _dio = Dio();
-  static const String _baseUrl = 'https://api.watchmode.com/v1';
-
-  // Récupère la clé API depuis les variables d'environnement
-  static const String _apiKey = String.fromEnvironment(
-    'WATCHMODE_API_KEY',
-    defaultValue: '', // Valeur par défaut si la clé n'est pas fournie
+  final Dio _dio = Dio(
+    BaseOptions(
+      baseUrl: 'https://api.watchmode.com/v1',
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 10),
+    ),
   );
 
+  // Récupère la clé API fournie au lancement de l'app
+  static const String _apiKey = String.fromEnvironment('WATCHMODE_API_KEY');
+
   Future<List<MovieListItem>> getMovies({int limit = 20}) async {
-    // Vérifie que la clé API est bien fournie
-    if (_apiKey.isEmpty) {
-      throw Exception(
-        'Clé API manquante ! Lance l\'app avec --dart-define=WATCHMODE_API_KEY=ta_clé'
-      );
-    }
-
-    try {
-      final response = await _dio.get(
-        '$_baseUrl/list-titles/',
-        queryParameters: {
-          'apiKey': _apiKey,
-          'types': 'movie',
-          'limit': limit,
-        },
-      );
-
-      if (response.statusCode == 200) {
-        final List<dynamic> titles = response.data['titles'];
-        return titles.map((json) => MovieListItem.fromJson(json)).toList();
-      } else {
-        throw Exception('Erreur lors du chargement des films');
-      }
-    } catch (e) {
-      throw Exception('Erreur réseau : $e');
-    }
+    final data = await _get(
+      '/list-titles/',
+      parameters: {'types': 'movie', 'limit': limit},
+    );
+    final List<dynamic> titles = data['titles'];
+    return titles.map((json) => MovieListItem.fromJson(json)).toList();
   }
 
   Future<Movie> getMovieDetails(int movieId) async {
+    final data = await _get('/title/$movieId/details/');
+    return Movie.fromJson(data);
+  }
+
+  // Point de passage unique de tous les appels : la clé API et la gestion
+  // des erreurs ne sont écrites qu'une seule fois.
+  Future<Map<String, dynamic>> _get(
+    String path, {
+    Map<String, dynamic> parameters = const {},
+  }) async {
     if (_apiKey.isEmpty) {
       throw Exception(
-        'Clé API manquante ! Lance l\'app avec --dart-define=WATCHMODE_API_KEY=ta_clé'
+        'Clé API manquante ! Lance l\'app avec --dart-define-from-file=env.json',
       );
     }
 
     try {
-      final response = await _dio.get(
-        '$_baseUrl/title/$movieId/details/',
-        queryParameters: {
-          'apiKey': _apiKey,
-        },
+      final response = await _dio.get<Map<String, dynamic>>(
+        path,
+        queryParameters: {'apiKey': _apiKey, ...parameters},
       );
-
-      if (response.statusCode == 200) {
-        return Movie.fromJson(response.data);
-      } else {
-        throw Exception('Erreur lors du chargement des détails');
-      }
-    } catch (e) {
-      throw Exception('Erreur réseau : $e');
+      return response.data!;
+    } on DioException catch (e) {
+      throw Exception(_messageFor(e));
     }
+  }
+
+  String _messageFor(DioException e) {
+    return switch (e.type) {
+      DioExceptionType.connectionTimeout ||
+      DioExceptionType.receiveTimeout => 'Le serveur met trop de temps à répondre',
+      DioExceptionType.connectionError => 'Pas de connexion internet',
+      DioExceptionType.badResponse => switch (e.response?.statusCode) {
+        401 => 'Clé API invalide',
+        429 => 'Quota de requêtes dépassé',
+        final code => 'Erreur du serveur ($code)',
+      },
+      _ => 'Erreur réseau inattendue',
+    };
   }
 }
 ```
@@ -292,14 +277,26 @@ Détails d'un film (`/title/1874486/details/`) :
 
 ### Comment lancer l'application avec ta clé API
 
-**En ligne de commande :**
-```bash
-flutter run --dart-define=WATCHMODE_API_KEY=ta_clé_api_ici
+Crée un fichier `env.json` à la racine du projet :
+
+```json
+{
+  "WATCHMODE_API_KEY": "ta_clé_api_ici"
+}
 ```
 
-**Dans VS Code :**
+Et **tout de suite**, avant le moindre commit, ajoute-le à ton `.gitignore` :
 
-Crée un fichier `.vscode/launch.json` à la racine du projet :
+```
+env.json
+```
+
+**En ligne de commande :**
+```bash
+flutter run --dart-define-from-file=env.json
+```
+
+**Dans VS Code**, crée `.vscode/launch.json` (il ne contient aucun secret, tu peux le commiter) :
 
 ```json
 {
@@ -309,9 +306,7 @@ Crée un fichier `.vscode/launch.json` à la racine du projet :
       "name": "Flutter (Development)",
       "request": "launch",
       "type": "dart",
-      "args": [
-        "--dart-define=WATCHMODE_API_KEY=ta_clé_api_ici"
-      ]
+      "toolArgs": ["--dart-define-from-file=env.json"]
     }
   ]
 }
@@ -320,19 +315,22 @@ Crée un fichier `.vscode/launch.json` à la racine du projet :
 **Dans Android Studio :**
 
 1. Va dans **Run** → **Edit Configurations**
-2. Dans **Additional run args**, ajoute : `--dart-define=WATCHMODE_API_KEY=ta_clé_api_ici`
+2. Dans **Additional run args**, ajoute : `--dart-define-from-file=env.json`
 
-> - **💡 Notions clés expliquées :**
-> - **String.fromEnvironment()** : Récupère une variable passée en ligne de commande avec `--dart-define`. C'est comme demander "est-ce qu'on m'a donné une valeur pour cette clé ?"
-> - **--dart-define** : Permet de passer des variables au moment de la compilation. Contrairement aux variables d'environnement classiques, elles sont intégrées dans le code compilé
+> **💡 Notions clés expliquées :**
+> - **String.fromEnvironment()** : Récupère une variable fournie à la compilation. C'est comme demander "est-ce qu'on m'a donné une valeur pour cette clé ?". Sans valeur, on obtient une chaîne vide.
+> - **--dart-define-from-file** : Passe toutes les variables d'un fichier au moment de la compilation. Contrairement aux variables d'environnement classiques, elles sont intégrées dans le code compilé
 > - **Validation `if (_apiKey.isEmpty)`** : Vérifie qu'une clé a bien été fournie avant de faire l'appel API
-> - **try-catch** : Gère les erreurs. Le code dans `try` est exécuté, si une erreur survient, on saute dans `catch`.
+> - **try / on DioException catch** : Le code dans `try` est exécuté ; si Dio échoue (pas de réseau, timeout, erreur 401...), on saute dans `catch`. Dio lève déjà une exception pour toute réponse d'erreur : inutile de vérifier `statusCode == 200` à la main.
+> - **`switch` qui renvoie une valeur** : Associe chaque type d'erreur à un message compréhensible par l'utilisateur. `||` regroupe deux cas, `_` veut dire « tout le reste ».
 
 > **Pourquoi ne PAS hardcoder la clé API ?**
 > - **Sécurité** : Si tu push ton code sur GitHub, tout le monde voit ta clé
 > - **Révocation** : Si ta clé fuit, elle peut être utilisée par n'importe qui
 > - **Bonnes pratiques** : En entreprise, JAMAIS de secrets dans le code
 > - **Flexibilité** : Tu peux utiliser différentes clés (dev, prod) sans changer le code
+>
+> **⚠️ La limite à connaître** : la clé n'est plus sur GitHub, mais elle est bien **dans l'app compilée**. Quelqu'un de motivé peut l'extraire de ton APK. En production, c'est ton serveur qui garde la clé et appelle l'API.
 
 ---
 
@@ -341,7 +339,7 @@ Crée un fichier `.vscode/launch.json` à la racine du projet :
 Crée un fichier `lib/pages/movie_list_page.dart` :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/movie.dart';
 import '../services/movie_service.dart';
 import 'movie_detail_page.dart';
@@ -375,11 +373,13 @@ class _MovieListPageState extends State<MovieListPage> {
 
     try {
       final loadedMovies = await widget.movieService.getMovies(limit: 30);
+      if (!mounted) return;
       setState(() {
         movies = loadedMovies;
         isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         errorMessage = e.toString();
         isLoading = false;
@@ -547,7 +547,7 @@ class MovieListCard extends StatelessWidget {
 Crée un fichier `lib/pages/movie_detail_page.dart` :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/movie.dart';
 import '../services/movie_service.dart';
@@ -585,11 +585,13 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 
     try {
       final loadedMovie = await widget.movieService.getMovieDetails(widget.movieId);
+      if (!mounted) return;
       setState(() {
         movie = loadedMovie;
         isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         errorMessage = e.toString();
         isLoading = false;
@@ -602,10 +604,8 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 
     final uri = Uri.parse(movie!.trailer!);
 
-    if (await canLaunchUrl(uri)) {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } else {
-      if (!mounted) return;
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Impossible d\'ouvrir la bande-annonce'),
@@ -649,7 +649,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
                         width: double.infinity,
                         height: 500,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                           height: 500,
                           color: Colors.grey[300],
                           child: const Icon(Icons.movie, size: 100),
@@ -767,9 +767,9 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 > - **Spread operator `...`** : Le `if (...) ...[widget1, widget2]` ajoute plusieurs widgets conditionnellement. C'est plus propre que des conditions imbriquées.
 > - **Wrap** : Layout qui dispose les enfants horizontalement et passe à la ligne si besoin. Parfait pour les listes de genres/tags.
 > - **Chip** : Widget Material Design pour afficher des étiquettes (tags, filtres, etc.).
-> - **url_launcher** : Package pour ouvrir des URLs externes. `canLaunchUrl()` vérifie si l'URL peut être ouverte, `launchUrl()` l'ouvre dans le navigateur/app externe.
+> - **url_launcher** : Package pour ouvrir des URLs externes. `launchUrl()` l'ouvre dans le navigateur/app externe et renvoie `false` si ça échoue.
 > - **LaunchMode.externalApplication** : Force l'ouverture dans une application externe (navigateur, YouTube app, etc.) au lieu d'un WebView intégré.
-> - **if (!mounted) return** : Vérifie si le widget est encore dans l'arbre avant d'afficher une SnackBar. Évite les erreurs si l'utilisateur a quitté la page.
+> - **mounted** : Vérifie que le widget est encore dans l'arbre avant un `setState()` ou une SnackBar. Indispensable après chaque `await` : l'utilisateur a pu quitter la page entre-temps.
 
 ---
 
@@ -778,7 +778,7 @@ class _MovieDetailPageState extends State<MovieDetailPage> {
 Crée ou modifie le fichier `lib/main.dart` :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'pages/movie_list_page.dart';
 import 'services/movie_service.dart';
 
@@ -797,7 +797,6 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
       ),
       home: MovieListPage(movieService: movieService),
     );
@@ -869,10 +868,11 @@ void main() {
 Crée un fichier `test/widgets/movie_list_card_test.dart` :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tp4_nom_prenom/models/movie.dart';
 import 'package:tp4_nom_prenom/pages/movie_list_page.dart';
+import 'package:tp4_nom_prenom/services/movie_service.dart';
 
 void main() {
   group('MovieListCard Widget Tests', () {
@@ -939,11 +939,13 @@ void main() {
 // Mock (simulation) du MovieService pour les tests
 // Permet de créer un MovieListCard sans avoir besoin d'une vraie connexion API
 // Dans ces tests, on ne teste que l'affichage, donc ces méthodes ne sont jamais appelées
-class MockMovieService {
+class MockMovieService implements MovieService {
+  @override
   Future<List<MovieListItem>> getMovies({int limit = 20}) async {
     return []; // Retourne une liste vide (non utilisée dans ces tests)
   }
 
+  @override
   Future<Movie> getMovieDetails(int movieId) async {
     // Lance une erreur car non implémenté (non utilisé dans ces tests)
     throw UnimplementedError();
@@ -977,7 +979,7 @@ All tests passed!
 > - **find.byIcon()** : Cherche un widget Icon avec une icône spécifique
 > - **expect()** : Vérifie qu'une condition est vraie
 > - **findsOneWidget** : Vérifie qu'exactement un widget correspond à la recherche
-> - **Mock** : Fausse implémentation d'une classe pour isoler les tests
+> - **Mock** : Fausse implémentation d'une classe pour isoler les tests. `implements MovieService` oblige le mock à proposer les mêmes méthodes que le vrai service : c'est ce qui permet de le passer à sa place.
 
 ---
 
@@ -1003,7 +1005,7 @@ All tests passed!
   - La page des favoris
   - La page de détails d'un film avec poster et informations complètes
 - Lien GitHub du projet
-- **Important** : Ne commite PAS ta clé API ! Ajoute `.vscode/` dans ton `.gitignore` et documente comment lancer l'app dans le README
+- **Important** : Ne commite PAS ta clé API ! Vérifie que `env.json` est dans ton `.gitignore` et documente comment lancer l'app dans le README
 
 ---
 
@@ -1027,7 +1029,7 @@ All tests passed!
 
 #### Bonus 1 : Chargement intelligent avec cache (+0.5 point)
 
-Actuellement, chaque fois qu'un utilisateur clique sur un film déjà consulté, l'application refait un appel API. C'est inutile et ça consomme ta quota d'API ! Implémente un système de cache simple.
+Actuellement, chaque fois qu'un utilisateur clique sur un film déjà consulté, l'application refait un appel API. C'est inutile et ça consomme ton quota d'API ! Implémente un système de cache simple.
 
 **Concept :** Stocker les films déjà chargés en mémoire pour éviter de les recharger.
 
@@ -1041,13 +1043,12 @@ Actuellement, chaque fois qu'un utilisateur clique sur un film déjà consulté,
   5. Retourner les données
 
 **Teste ton bonus :**
-- Active le mode avion
 - Clique sur un film (appel API, puis stocké en cache)
 - Retourne à la liste
-- Désactive le wifi
+- Active le mode avion
 - Re-clique sur le même film → ça doit afficher les détails sans erreur (chargés depuis le cache) !
 
-**Note :** Ce cache est en mémoire, il est perdu au redémarrage de l'app. Pour persister le cache, il faudrait utiliser SharedPreferences ou Hive (hors scope de ce bonus).
+**Note :** Ce cache est en mémoire, il est perdu au redémarrage de l'app. Pour persister le cache, il faudrait utiliser `shared_preferences` ou `hive_ce` (hors scope de ce bonus).
 
 #### Bonus 2 : Où regarder le film ? (+0.75 point)
 Afficher sur quelles plateformes de streaming le film est disponible (Netflix, Amazon, Disney+, etc.).
@@ -1061,43 +1062,23 @@ Endpoint utile : `/title/{id}/cast-crew/`
 
 ## 💡 Conseils
 
-- **Sécurité** : Ne commite jamais ta clé API. Ajoute `.vscode/launch.json` dans ton `.gitignore` et documente comment lancer l'app dans le README.
+- **Sécurité** : Ne commite jamais ta clé API. `env.json` doit être dans ton `.gitignore` ; documente comment lancer l'app dans le README.
 - **Gestion d'erreurs** : Teste ton app en mode avion pour voir si les erreurs sont bien gérées sur les deux appels API.
 - **Images** : Utilise toujours `errorBuilder` pour les widgets `Image.network`.
-- **Performance** : Dio met automatiquement en cache certaines requêtes, ce qui améliore les performances.
+- **Performance** : Dio ne met **rien** en cache tout seul. Chaque visite d'une page de détails consomme ton quota (voir bonus 1).
 - **Debugging** : Si les appels API ne fonctionnent pas, vérifie la console pour voir les erreurs réseau et les réponses de l'API.
 
 ### 🔧 Dépannage
 
-**Problème 1 : Les bandes-annonces ne s'ouvrent pas sur Android**
+**Problème 1 : Tout marche en debug, mais plus rien ne charge dans l'APK**
 
-Si le bouton "Voir la bande-annonce" ne fonctionne pas sur Android, tu dois ajouter des permissions dans `android/app/src/main/AndroidManifest.xml`.
-
-Ajoute ces lignes à l'intérieur de la balise `<queries>` (juste avant `</queries>`) ou crée la balise si elle n'existe pas :
+En debug, Flutter ajoute l'accès à internet pour toi. **Pas en release.** Ajoute cette ligne dans `android/app/src/main/AndroidManifest.xml`, juste avant `<application` :
 
 ```xml
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <!-- Ajoute cette section juste après <manifest> et avant <application> -->
-    <queries>
-        <!-- Required for url_launcher to open HTTP/HTTPS URLs -->
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="http" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="https" />
-        </intent>
-    </queries>
-
-    <application ...>
-        ...
-    </application>
-</manifest>
+<uses-permission android:name="android.permission.INTERNET" />
 ```
 
-Après avoir modifié ce fichier, redémarre complètement ton application (stop + run).
+Puis arrête et relance complètement ton application.
 
 **Problème 2 : Problèmes d'affichage des images**
 
@@ -1106,6 +1087,16 @@ Si les images ne s'affichent pas correctement (notamment après un changement de
 2. Dans Android Studio : **Tools > Device Manager**
 3. Clique sur le menu ⋮ de ton émulateur
 4. Sélectionne **Cold Boot Now**
+
+**Problème 3 : Les posters ne s'affichent pas sur Chrome**
+
+Le serveur d'images de Watchmode n'autorise pas la lecture depuis un autre site (règle CORS du navigateur). Demande à Flutter d'utiliser une vraie balise `<img>` :
+
+```text
+Image.network(movie!.posterUrl, webHtmlElementStrategy: WebHtmlElementStrategy.prefer)
+```
+
+Ou teste sur un émulateur, où cette règle n'existe pas.
 
 ### 🌐 Ressources utiles
 - [Watchmode API Documentation](https://api.watchmode.com/)

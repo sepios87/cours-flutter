@@ -13,7 +13,7 @@
 
 La méthode la plus simple est de suivre la documentation officielle en ligne. Vous pouvez également utiliser l'extension VS Code pour vous guider.
 
-👉 **Documentation officielle** : https://docs.flutter.dev/get-started/install
+👉 **Documentation officielle** : https://docs.flutter.dev/install
 
 ### ✅ Checkpoint : Vérifie l'installation
 
@@ -24,7 +24,7 @@ flutter doctor
 
 Tu dois voir :
 ```
-[✓] Flutter (Channel stable, 3.x.x)
+[✓] Flutter (Channel stable, 3.50.x)
 [✓] ou [!] Android toolchain / Chrome
 ```
 
@@ -43,7 +43,7 @@ Si vous ne souhaitez pas installer Flutter "en dur" sur votre système ou si vou
 2. Installez la version stable de Flutter :
    ```bash
    fvm install stable
-   fvm use stable --global
+   fvm global stable
    ```
 3. Pour utiliser Flutter avec FVM, préfixez vos commandes par `fvm` :
    ```bash
@@ -76,7 +76,7 @@ Android Studio permet de lancer l'application sur un émulateur Android.
    - Sélectionnez **Android SDK Command-line Tools (latest)**.
    - Cliquez sur **Apply** pour installer.
 
-<img src="../img/watchmode_api.png" width="600" alt="Android SDK Tools">
+<img src="../img/androidstudio_command_lines.png" width="600" alt="Android SDK Tools">
 
 4. **Accepte les licences** :
    ```bash
@@ -87,8 +87,8 @@ Android Studio permet de lancer l'application sur un émulateur Android.
 5. **Crée un émulateur** :
    - Dans Android Studio, va dans **Tools > Device Manager**
    - Clique sur **Create Device**
-   - Choisis un modèle (ex : **Pixel 6**)
-   - Télécharge une image système (ex : **Android 13**)
+   - Choisis un modèle (ex : **Pixel 9**)
+   - Télécharge une image système (ex : **Android 16**, API 36)
    - Clique sur **Finish**
 
 <img src="../img/device_manager.png" width="400" alt="Device manager">
@@ -106,7 +106,7 @@ flutter devices
 
 Tu dois voir ton émulateur dans la liste :
 ```
-Android SDK built for x86 (mobile) • emulator-5554 • android-x86 • Android 13 (API 33)
+sdk gphone64 x86 64 (mobile) • emulator-5554 • android-x64 • Android 16 (API 36) (emulator)
 ```
 
 **❌ Si l'émulateur n'apparaît pas :** Relance-le depuis Android Studio
@@ -152,7 +152,7 @@ Tu dois voir une application avec un compteur qui s'incrémente quand tu cliques
 Remplace tout le contenu de `lib/main.dart` par :
 
 ```dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   runApp(const MyApp());
@@ -166,7 +166,7 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'TP0 - Hello World',
       theme: ThemeData(
-        primarySwatch: Colors.blue,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
       ),
       home: const HomePage(),
     );
@@ -198,7 +198,7 @@ class HomePage extends StatelessWidget {
             const SizedBox(height: 40),
             ElevatedButton(
               onPressed: () {
-                print('Bouton cliqué !');
+                debugPrint('Bouton cliqué !');
               },
               child: const Text('Clique-moi'),
             ),
@@ -210,7 +210,19 @@ class HomePage extends StatelessWidget {
 }
 ```
 
+> **💡 `material_ui`, c'est quoi ?**
+> Les widgets Material (`Scaffold`, `AppBar`, `ElevatedButton`...) vivent maintenant dans leur propre package, **`material_ui`**, déjà présent dans le `pubspec.yaml` d'un projet neuf.
+> Beaucoup de tutos (et d'IA !) écrivent encore `import 'package:flutter/material.dart';` : cet import est **déprécié depuis Flutter 3.50**. Remplace-le par `import 'package:material_ui/material_ui.dart';`, ou laisse faire l'outil :
+> ```bash
+> dart fix --apply --code=migrate_design_widgets
+> ```
+> Ne mélange jamais les deux dans un même projet : `Colors` ou `TextTheme` existeraient en double et tu aurais des erreurs du style « `TextTheme` can't be assigned to `TextTheme?` ».
+
+> **💡 `ColorScheme.fromSeed`** : tu donnes **une** couleur, Flutter génère toute la palette (boutons, fonds, textes) avec des contrastes lisibles.
+
 <img src="../img/hello_world_flutter.png" width="300" alt="hello world flutter">
+
+> **⚠️ Le test par défaut ne passe plus** : `test/widget_test.dart` vérifie l'application compteur que tu viens de remplacer. Supprime ce fichier pour l'instant, on écrira nos propres tests à partir du TP3.
 
 ### ✅ Checkpoint : Teste le Hot Reload
 
@@ -303,7 +315,7 @@ Pour valider ce TP0, tu dois avoir :
 ## 📚 Ressources utiles
 
 - **Documentation Flutter** : https://docs.flutter.dev/
-- **Dart Language Tour** : https://dart.dev/guides/language/language-tour
+- **Dart Language Tour** : https://dart.dev/language
 - **Widget Catalog** : https://docs.flutter.dev/ui/widgets
 
 ---
