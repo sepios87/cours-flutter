@@ -178,6 +178,13 @@ Le **TP2 bis** (quiz écrit par Gemma) est **facultatif**, à faire à la maison
 - **Aide au debugging** : Demander de l'aide pour comprendre une erreur et ne pas rester bloqué
 - **Apprentissage** : Utiliser l'IA pour apprendre et comprendre de nouvelles notions
 
+### 🧰 Un assistant réglé pour le cours (facultatif)
+Copiez les fichiers du dossier [`ia/`](./ia) à la racine de votre projet Flutter : votre IA connaîtra la version de Flutter du cours et vous expliquera ce qu'elle écrit.
+- [`AGENTS.md`](./ia/AGENTS.md) contient les consignes (Codex, Copilot)
+- `CLAUDE.md` et `GEMINI.md` y renvoient (Claude Code, Gemini CLI)
+
+Vous pouvez modifier `AGENTS.md` comme vous voulez : donner de bonnes consignes à une IA, ça s'apprend aussi.
+
 ### ❌ Pas trop cool :
 - **Tout faire générer par l'IA** : Si vous copiez-collez du code sans le comprendre, ça se verra
 - **Code trop clean trop vite** : Un code parfait et volumineux produit en quelques heures est suspect (mais possible en soi)
