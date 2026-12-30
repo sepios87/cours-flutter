@@ -1013,14 +1013,13 @@ All tests passed!
 
 | Critère | Détails | Points |
 |----------|----------|--------|
-| **Structure du projet** | Organisation claire en `models`, `services`, `pages` | 2 |
-| **Intégration API avec Dio** | Deux appels API fonctionnels (liste + détails), clé API sécurisée | 3 |
-| **Gestion des états** | Loading, erreur, et données affichées correctement sur les 2 pages | 3 |
-| **Affichage de la liste** | Liste avec première lettre colorée, favoris fonctionnels | 2 |
-| **Page de détails complète** | Chargement dynamique, poster, note, genres, synopsis | 3 |
-| **Gestion des erreurs réseau** | Messages d'erreur clairs, bouton réessayer, mode avion géré | 2 |
-| **Tests unitaires et widgets** | Au moins 3 tests unitaires (modèles) et 3 tests de widgets (MovieListCard) | 2 |
-| **Navigation et UX** | Navigation fluide, gestion des favoris, design cohérent | 3 |
+| **Liste** | Films chargés avec Dio, favoris fonctionnels, clé API absente de Git | 2 |
+| **Page de détails** | Second appel API, toutes les informations affichées | 2 |
+| **Chargement et erreurs** | En mode avion : message clair et bouton « Réessayer » sur les 2 pages | 2 |
+| **Tests** | Au moins 3 tests des modèles et 3 tests de widgets, qui passent | 3 |
+| **Code** | `models`, `services` et `pages` séparés, noms clairs, `flutter analyze` sans avertissement | 3 |
+| **Soin** | Interface agréable, navigation fluide | 3 |
+| **Compréhension** | À l'oral, 2 minutes : une question sur ton code et une petite modification en direct | 5 |
 | **Total** |  | **/20** |
 
 ---

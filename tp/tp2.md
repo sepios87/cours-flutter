@@ -273,14 +273,14 @@ Inspire-toi des guidelines Material Design !
 
 | Critère | Détails | Points |
 |----------|----------|--------|
-| **Structure du projet** | Organisation des fichiers (modèles, widgets), code clair | 3 |
-| **Gestion d’état (`setState`)** | Bonne utilisation de la logique et mise à jour de l’UI | 3 |
-| **Logique de sélection** | Sélection visuelle d'une réponse + Bouton Suivant actif/inactif | 3 |
-| **Affichage et Progression** | Liste des questions, compteur "Question X/Y" | 2 |
-| **Calcul du score** | Score exact et affiché correctement | 2 |
-| **Design et ergonomie** | UI soignée, marges, cohérence visuelle | 3 |
-| **Code et bonnes pratiques** | Respect des conventions Flutter/Dart, typage fort | 2 |
-| **Créativité** | Améliorations visuelles, animations, styles | 2 |
+| **Quiz jouable** | Questions enchaînées jusqu'au bout, score exact, bouton « Rejouer » | 2 |
+| **Progression** | Compteur « Question X sur Y » juste | 1 |
+| **Sélection** | La réponse choisie change de couleur, on peut changer d'avis avant de valider | 2 |
+| **Bouton « Suivant »** | Grisé tant que rien n'est choisi | 2 |
+| **Retour visuel** | Bonne ou mauvaise réponse indiquée après validation | 2 |
+| **Code** | Fichiers bien organisés, noms clairs, `flutter analyze` sans avertissement | 3 |
+| **Soin** | Couleurs et marges cohérentes, touche personnelle | 3 |
+| **Compréhension** | À l'oral, 2 minutes : une question sur ton code et une petite modification en direct | 5 |
 | **Total** |  | **/20** |
 
 ---

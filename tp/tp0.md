@@ -5,7 +5,7 @@
 - Créer et lancer son premier projet "Hello World"
 - Découvrir **Git et GitHub**
 
-🕐 **Durée estimée : 1 heure**
+🕐 **Durée estimée : 1 heure** (TP non noté)
 
 ---
 

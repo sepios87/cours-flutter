@@ -79,13 +79,11 @@ Cette section indique :
 ---
 
 ### 7. **🧮 Barème de notation**
-Chaque TP est noté sur **20 points** 
-Le barème est présenté sous forme de tableau avec plusieurs critères d'évaluation en fonction du projet. Par exemple sur :
-- structure du projet 
-- respect des consignes techniques 
-- qualité du design
-- interaction et fonctionnement
-- créativité, propreté du code, etc. (les variables `a`, `b`, `c` ne sont pas vos amies)
+Chaque TP est noté sur **20 points**, sauf le TP0, qui n'est pas noté. Le barème reprend à peu près toujours les mêmes blocs :
+- **Ce qui est demandé fonctionne** : chaque fonctionnalité se vérifie en lançant l'app
+- **Code** : bien rangé, noms clairs, `flutter analyze` sans avertissement (les variables `a`, `b`, `c` ne sont pas vos amies)
+- **Soin** : une interface agréable, avec votre touche personnelle
+- **Compréhension** : 2 minutes à l'oral, avec une question sur votre code et une petite modification en direct (exemple : « fais durer ce message 8 secondes »)
 
 ---
 
@@ -186,9 +184,9 @@ Le **TP2 bis** (quiz écrit par Gemma) est **facultatif**, à faire à la maison
 - **Ne pas comprendre son propre code** : Vous devez pouvoir expliquer chaque ligne de votre projet
 
 ### ⚠️ Attention si vous suivez l'option pas trop cool :
-- Si je constate du code très propre produit très rapidement, **je poserai des questions** sur votre code pendant le TP suivant
+- À chaque TP, **je poserai des questions** sur votre code
 - Si vous savez expliquer et comprendre ce que vous avez fait (même généré avec l'IA) : ✅ **pas de problème**
-- Si vous ne savez pas expliquer votre code ou ne comprenez pas ce qu'il fait : ❌ **TP noté sur 15** car on ne peut pas te laisser tous les crédits sur un truc que tu ne comprends pas quand même !
+- Si vous ne savez pas l'expliquer : ❌ vous perdez les **points de compréhension** du barème (5 points sur la plupart des TP)
 
 ### 💡 Conseil :
 Utilisez l'IA comme un **tuteur**, pas comme un **remplaçant**. L'objectif est d'apprendre, pas juste de produire du code. Si vous ne comprenez pas quelque chose que l'IA a généré, demandez-lui de vous l'expliquer avant de l'intégrer. En entreprise, vous pourrez utiliser l'IA pour générer des choses que vous pourrez ne pas comprendre si c'est nécessaire (même si vous aurez du mal à le maintenir), mais ici l'objectif est d'apprendre à coder vous-même ;)

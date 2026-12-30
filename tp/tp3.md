@@ -605,15 +605,14 @@ class MyApp extends StatelessWidget {
 
 | Critère | Détails | Points |
 |----------|----------|--------|
-| **Structure du projet** | Fichiers bien organisés (`main`, `service`, `pages`) | 2 |
-| **Chargement des données** | JSON bien lu et affiché sans erreur | 2 |
-| **Affichage de la liste** | Liste lisible et responsive avec `MovieCard` | 2 |
-| **Gestion des favoris** | Ajout/suppression fonctionnels sur liste et détails | 3 |
-| **Page de détails** | Page complète avec poster, synopsis, année | 3 |
-| **Navigation** | Transitions fluides entre les 3 pages | 1 |
-| **Page des favoris** | FavoritesPage fonctionnelle, bouton « Annuler » pendant 4 s | 3 |
-| **Design et ergonomie** | Couleurs, marges, icônes, lisibilité | 2 |
-| **Code et bonnes pratiques** | Extraction de widgets, style Flutter/Dart propre | 2 |
+| **Liste** | Films chargés depuis le JSON, image de remplacement si l'affiche manque | 2 |
+| **Favoris** | Ajout et retrait depuis la liste et depuis les détails | 2 |
+| **Page des favoris** | Uniquement les favoris, message si la liste est vide | 2 |
+| **Annuler** | Les 4 cas de l'étape 4.4 fonctionnent | 2 |
+| **Page de détails** | Affiche, année et synopsis | 1 |
+| **Code** | Fichiers bien organisés, noms clairs, `flutter analyze` sans avertissement | 3 |
+| **Soin** | Interface agréable, au moins une amélioration de l'étape 7 | 3 |
+| **Compréhension** | À l'oral, 2 minutes : une question sur ton code et une petite modification en direct | 5 |
 | **Total** |  | **/20** |
 
 ---

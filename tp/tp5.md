@@ -207,20 +207,19 @@ Notez la demande dans votre README, et montrez la fonctionnalité pendant la dé
 
 | Critère | Détails | Points |
 |----------|----------|--------|
-| **Respect des contraintes** | Toutes les contraintes de l'orientation choisie sont respectées | 4 |
-| **Fonctionnalités** | L'application fonctionne sans crash, features complètes | 3 |
-| **Architecture et code** | Structure claire, code propre, bonnes pratiques | 2 |
-| **Design et UX** | Interface soignée, navigation fluide, cohérence visuelle | 2 |
-| **Travail d'équipe et revues** | Commits équilibrés, Pull Requests reviewées (min 3 par membre) | 3 |
+| **Contraintes** | Toutes les contraintes de l'orientation choisie sont respectées | 4 |
+| **Fonctionnalités** | Tout ce qui est montré fonctionne, sans crash, y compris dans l'APK | 3 |
+| **Code** | Structure claire, `flutter analyze` sans avertissement | 2 |
+| **Interface** | Navigation fluide et cohérente. Option 1 : des écrans simples et lisibles suffisent | 2 |
+| **Travail d'équipe** | Commits équilibrés, au moins 3 Pull Requests relues par membre | 2 |
 | **Demande d'un autre binôme** | Fonctionnalité ajoutée, qui marche et s'intègre bien à l'app | 2 |
-| **Documentation** | README complet, code commenté, instructions claires | 2 |
-| **Originalité et ambition** | Innovation, complexité du projet, features supplémentaires | 1 |
-| **Vidéo de démo** | Présentation claire, exhaustive et professionnelle | 1 |
+| **README et vidéo** | Installation possible avec le README seul, vidéo claire de 2-3 minutes | 2 |
+| **Compréhension** | Note **individuelle** : pendant la démo, chacun répond à une question sur le code, y compris celui de l'autre | 3 |
 | **Total** |  | **/20** |
 
 ---
 
-### 🎁 Bonus (+1 points possibles)
+### 🎁 Bonus (+3 points possibles)
 
 #### Bonus 1 : Tests unitaires et de widgets (+1 point)
 Tests unitaires et widgets significatifs (minimum 5 à 10 tests par catégorie) couvrant les fonctionnalités principales de l'application.
@@ -232,6 +231,9 @@ Tests unitaires et widgets significatifs (minimum 5 à 10 tests par catégorie) 
 include: package:very_good_analysis/analysis_options.yaml
 ```
 - Bon courage maintenant !
+
+#### Bonus 3 : Option 3 complète (+1 point)
+Pour l'orientation équilibrée : respecter **toutes** les contraintes des options 1 et 2.
 
 ---
 

@@ -146,12 +146,12 @@ Puis deux parties :
 
 | Critère | Détails | Points |
 |----------|----------|--------|
-| **Bugs avec test** | Les 6 tests fournis passent, sans avoir été modifiés | 4 |
+| **Bugs avec test** | 0,5 point par test fourni qui passe, sans l'avoir modifié | 3 |
 | **Bugs sans test** | 1 point par bug trouvé, prouvé par un test et corrigé | 4 |
 | **Rapport** | Scénarios utilisateur précis, vraies causes, alternatives crédibles | 5 |
 | **Fausses pistes** | Les 2 passages repérés, laissés intacts, avec une preuve | 2 |
 | **Corrections ciblées** | Changements minimaux, un commit par bug, rien de cassé | 2 |
-| **Défense orale** | Explication claire de la cause et de la correction | 3 |
+| **Défense orale** | Explication claire de la cause et de la correction | 4 |
 | **Total** |  | **/20** |
 
 ### 🎁 Bonus (+1 point possible)

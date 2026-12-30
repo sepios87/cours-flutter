@@ -242,11 +242,12 @@ Ajoute un deuxième champ, plus grand (`maxLines: 6`), où l'on peut coller un t
 
 | Critère | Détails | Points |
 |----------|----------|--------|
-| **Génération** | Consigne précise, quiz jouable créé à partir du thème choisi | 6 |
-| **`parseQuiz`** | JSON bien converti, réponses mélangées | 4 |
+| **Génération** | Consigne précise, quiz jouable créé à partir du thème choisi | 5 |
+| **`parseQuiz`** | JSON bien converti, réponses mélangées | 3 |
 | **Attente et erreurs** | Progression, bouton désactivé, message clair | 4 |
-| **Quiz à partir d'un cours** | Deuxième champ, prompt adapté, questions tirées du texte | 4 |
-| **Code** | L'IA reste dans `quiz_generator.dart`, code lisible | 2 |
+| **Quiz à partir d'un cours** | Deuxième champ, prompt adapté, questions tirées du texte | 3 |
+| **Code** | L'IA reste dans `quiz_generator.dart`, `flutter analyze` sans avertissement | 2 |
+| **Compréhension** | À l'oral, 2 minutes : une question sur ton code et une petite modification en direct | 3 |
 | **Total** |  | **/20** |
 
 ---

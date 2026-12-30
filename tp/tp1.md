@@ -645,16 +645,16 @@ Change les angles de rotation pour des effets différents.
 
 | Critère | Détails | Points |
 |----------|----------|--------|
-| **Structure du projet** | Organisation des fichiers, code clair, indentation correcte | 3 |
-| **Widgets personnalisés** | Création et utilisation de widgets réutilisables | 4 |
-| **Code et bonnes pratiques** | Respect des conventions Flutter/Dart, pas d'erreurs, code lisible | 2 |
-| **Affichage du profil** | Présentation des informations personnelles (photo, nom, infos, etc.) | 3 |
-| **Interactions** | Fonctionnalités interactives (liens cliquables, plus si tu le souhaites...) | 3 |
-| **Design et esthétique** | Qualité visuelle, cohérence, utilisation de styles (couleurs, marges, ombres) | 3 |
-| **Créativité et originalité** | Personnalisation du design, choix esthétiques, initiative | 2 |
+| **Carte de profil** | Photo, nom et informations affichés | 2 |
+| **Widgets réutilisables** | Au moins 2 widgets à toi, utilisés avec des paramètres | 3 |
+| **Liens cliquables** | Ils ouvrent la bonne page | 2 |
+| **Affichage** | Rien ne dépasse de l'écran, même sur un petit téléphone | 2 |
+| **Code** | Fichiers bien organisés, noms clairs, `flutter analyze` sans avertissement | 3 |
+| **Soin** | Couleurs et marges cohérentes, touche personnelle | 3 |
+| **Compréhension** | À l'oral, 2 minutes : une question sur ton code et une petite modification en direct | 5 |
 | **Total** |  | **/20** |
 
-> **Pour l'option design libre** : Le critère "Créativité et originalité" sera valorisé si tu proposes un design innovant et bien réalisé.
+> **Pour l'option design libre** : le critère « Soin » récompense surtout un design original et bien réalisé.
 
 ### 🎁 Bonus (+1 point possible)
 
