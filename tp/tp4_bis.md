@@ -49,7 +49,7 @@ C'est ta référence : est un bug tout ce qui ne respecte pas cette liste.
 
 ## 🪜 Étape 1 — Installer le projet
 
-1. Copie le dossier [`chasse_aux_bugs`](./chasse_aux_bugs) **en dehors** du dépôt du cours. Ne change pas le nom du package.
+1. Copie le dossier [`tp4_bis_chasse_aux_bugs`](./tp4_bis_chasse_aux_bugs) **en dehors** du dépôt du cours. Ne change pas le nom du package.
 2. Dans ce dossier, génère les plateformes et lance les tests :
    ```bash
    flutter create . --empty
